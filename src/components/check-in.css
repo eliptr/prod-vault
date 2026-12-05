@@ -115,7 +115,6 @@
 }
 .plot-title span,
 .endpoints,
-.plot-key,
 .rating-title button {
   font-size: 0.78rem;
   color: var(--muted);
@@ -131,17 +130,19 @@
   font-variant-numeric: tabular-nums;
 }
 .plot {
+  -webkit-tap-highlight-color: transparent;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: crosshair;
   overflow: hidden;
 }
-.plot:focus-visible {
-  outline: 2px solid currentColor;
+.plot:focus {
+  outline: none;
 }
-.plot-key {
-  text-align: center;
-  margin-top: 4px;
+.app-shell:not([data-focus-input="pointer"])
+  .month-plot:has(.plot:focus-visible) .plot-title strong {
+  text-decoration: underline 3px;
+  text-underline-offset: 3px;
 }
 .rating-title strong {
   margin-right: auto;

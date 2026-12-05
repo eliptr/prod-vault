@@ -42,6 +42,13 @@ test("daily check-in and monthly history", async ({ page, context }, info) => {
   await button("Delete Opened the bills").click();
   await expect(button("Edit Opened the bills")).toHaveCount(0);
   const slider = page.getByRole("slider").first();
+  await expect(page.getByText(/Tap or drag/)).toHaveCount(0);
+  for (const chart of await page.getByRole("slider").all()) {
+    await chart.press("End");
+    await expect(chart).toHaveCSS("outline-style", "none");
+    await expect(chart.locator("line[stroke-dasharray]")).toHaveCount(1);
+    await expect(chart.locator("line[opacity]")).toHaveCount(0);
+  }
   await button("Previous month").click();
   while ((await slider.getAttribute("aria-valuemax")) !== "31")
     await button("Previous month").click();

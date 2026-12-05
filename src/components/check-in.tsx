@@ -149,15 +149,6 @@ function Plot({
             y1="1"
             y2="87"
             stroke="currentColor"
-            strokeWidth="8"
-            opacity=".16"
-          />
-          <line
-            x1={x(index)}
-            x2={x(index)}
-            y1="1"
-            y2="87"
-            stroke="currentColor"
             strokeDasharray="2 3"
           />
           {values.map((n, i) => {
@@ -252,9 +243,6 @@ export default function CheckIn({
             select={(i) => setDate(days[i])}
           />
         ))}
-        <div className="plot-key">
-          ○ Hard to tell · Tap or drag to select a day
-        </div>
       </section>
       <section className="day-panel" aria-label="Daily recap">
         <div className="ci-bar">
