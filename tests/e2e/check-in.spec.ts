@@ -98,3 +98,31 @@ test("daily check-in and monthly history", async ({ page, context }, info) => {
   await expect(calm("1")).toHaveAttribute("aria-pressed", "true");
   await expect(day("Clear")).toBeDisabled();
 });
+test("activity preference hides only the recap activity", async ({ page }) => {
+  const url = process.env.CHECK_URL || "/";
+  const activity = page.getByRole("heading", { name: "Activity from the app" });
+  const toggle = page.getByRole("checkbox", {
+    name: /Show activity from the app/,
+  });
+  await page.goto(url + "#mood");
+  await expect(activity).toBeVisible();
+  const input = page.locator("#ci-line");
+  await expect(input).not.toHaveAttribute("placeholder");
+  await input.fill("Walked");
+  await input.press("Enter");
+  await expect(page.getByText("Walked", { exact: true })).toBeVisible();
+  await page.goto(url + "#settings");
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await page.goto(url + "#mood");
+  await expect(page.getByText("Walked", { exact: true })).toBeVisible();
+  await expect(activity).toHaveCount(0);
+  await page.goto(url + "#settings");
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.goto(url + "#mood");
+  await expect(activity).toBeVisible();
+});

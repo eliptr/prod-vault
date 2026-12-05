@@ -148,12 +148,18 @@ test("transactional v2 database upgrade, recovery snapshot, and v1/v2 restore", 
   );
   assert.deepEqual((await snapshot()).checkins, [day]);
   const rated = { ...day, composure: 5 };
-  await restore({ ...v2, version: 4, checkins: [rated] });
+  await restore({
+    ...v2,
+    version: 4,
+    checkins: [rated],
+    settings: { ...v2.settings, showCheckInActivity: false },
+  });
   await restore(await snapshot());
   await assert.rejects(() =>
     restore({ ...v2, version: 4, checkins: [{ ...rated, composure: 6 }] }),
   );
   assert.deepEqual((await snapshot()).checkins, [rated]);
+  assert.equal((await snapshot()).settings.showCheckInActivity, false);
   await restore(v2);
   assert.deepEqual((await snapshot()).checkins, []);
   assert.deepEqual((await snapshot()).tasks, v2.tasks);

@@ -1151,6 +1151,21 @@ export default function Vault() {
                     <option value={0}>Sunday</option>
                   </select>
                 </label>
+                <label className="activity-pref">
+                  Show activity from the app in Mood &amp; progress
+                  <input
+                    type="checkbox"
+                    checked={settings.showCheckInActivity !== false}
+                    onChange={(e) =>
+                      run(() =>
+                        db.settings.put({
+                          ...settings,
+                          showCheckInActivity: e.target.checked,
+                        }),
+                      )
+                    }
+                  />
+                </label>
               </section>
               <section className="panel settings-panel">
                 <h2>Backups</h2>

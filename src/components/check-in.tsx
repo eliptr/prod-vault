@@ -314,19 +314,6 @@ function Recap({ data, record }: { data: Backup; record: Day }) {
   };
   const discard = () =>
     !draft.trim() || window.confirm("Discard this unsaved line?");
-  const tasksByDay = useMemo(() => {
-    const groups = new Map<string, Backup["tasks"]>();
-    for (const t of data.tasks)
-      if (t.done && t.completedAt) {
-        const day = todayIn(data.settings.timezone, new Date(t.completedAt));
-        const list = groups.get(day) ?? [];
-        list.push(t);
-        groups.set(day, list);
-      }
-    return groups;
-  }, [data.tasks, data.settings.timezone]);
-  const tasks = tasksByDay.get(id) ?? [];
-  const logs = data.entries.filter((e) => e.date === id);
   return (
     <div className="reflection">
       {scales.map((scale) => {
@@ -391,7 +378,6 @@ function Recap({ data, record }: { data: Backup; record: Day }) {
         <div className="ci-bar">
           <input
             id="ci-line"
-            placeholder="Even a small start"
             maxLength={500}
             readOnly={busy}
             value={draft}
@@ -438,6 +424,29 @@ function Recap({ data, record }: { data: Backup; record: Day }) {
           </button>
         </div>
       ))}
+      {data.settings.showCheckInActivity !== false && (
+        <AppActivity data={data} id={id} />
+      )}
+    </div>
+  );
+}
+
+function AppActivity({ data, id }: { data: Backup; id: string }) {
+  const tasksByDay = useMemo(() => {
+    const groups = new Map<string, Backup["tasks"]>();
+    for (const t of data.tasks)
+      if (t.done && t.completedAt) {
+        const day = todayIn(data.settings.timezone, new Date(t.completedAt));
+        const list = groups.get(day) ?? [];
+        list.push(t);
+        groups.set(day, list);
+      }
+    return groups;
+  }, [data.tasks, data.settings.timezone]);
+  const tasks = tasksByDay.get(id) ?? [];
+  const logs = data.entries.filter((e) => e.date === id);
+  return (
+    <div>
       <h3>Activity from the app</h3>
       {!tasks.length && !logs.length ? (
         <p>No tasks or habits recorded.</p>

@@ -865,6 +865,11 @@ main {
   gap: 8px;
   align-items: center;
 }
+.settings-panel > label.activity-pref {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 44px;
+  cursor: pointer;
+}
 .settings-panel p {
   color: var(--muted);
   font-size: 0.75rem;
