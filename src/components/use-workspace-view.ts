@@ -11,6 +11,7 @@ const pages = new Set([
   "goals",
   "reports",
   "settings",
+  "mood",
 ]);
 const filters = new Set(["Inbox", "Today", "Upcoming", "Overdue", "Completed"]);
 const initial = {

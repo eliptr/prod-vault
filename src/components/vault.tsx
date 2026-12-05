@@ -16,6 +16,8 @@ import {
   WifiOff,
   Plus,
 } from "lucide-react";
+import { Smile } from "lucide-react";
+import CheckIn from "./check-in";
 import { db, snapshot, materialize, restore } from "@/lib/db";
 import { compareHabitIcons } from "@/lib/habit-icons";
 import {
@@ -58,6 +60,7 @@ const extra = [
   { id: "goals", label: "Goals", icon: Target },
   { id: "reports", label: "Reports", icon: BarChart3 },
   { id: "settings", label: "Settings", icon: SettingsIcon },
+  { id: "mood", label: "Mood & progress", icon: Smile },
 ];
 const titles: Record<string, string> = Object.fromEntries(
   [...navigation, ...extra].map((n) => [n.id, n.label]),
@@ -402,6 +405,7 @@ export default function Vault() {
   async function sample() {
     await run(async () => {
       if (
+        data!.checkins?.length ||
         data!.habits.length ||
         data!.tasks.length ||
         data!.projects.length ||
@@ -517,6 +521,7 @@ export default function Vault() {
           data.tasks[0]?.createdAt ||
           data.projects[0]?.createdAt ||
           data.goals[0]?.createdAt ||
+          data.checkins?.[0]?.id ||
           new Date().toISOString(),
       ) >
       7 * 86400000 &&
@@ -755,6 +760,14 @@ export default function Vault() {
                 Later
               </button>
             </div>
+          )}
+          {(page === "today" || page === "mood") && (
+            <CheckIn
+              key={page}
+              data={data}
+              today={today}
+              chart={page === "mood"}
+            />
           )}
           {page === "today" && (
             <>
@@ -1227,7 +1240,8 @@ export default function Vault() {
                 >
                   Request persistent storage
                 </button>
-                {!data.habits.length &&
+                {!data.checkins?.length &&
+                  !data.habits.length &&
                   !data.tasks.length &&
                   !data.projects.length &&
                   !data.goals.length && (
@@ -1374,6 +1388,7 @@ export default function Vault() {
               </p>
             )}
             <p>
+              {importData.checkins?.length ?? 0} check-ins,{" "}
               {importData.habits.length} habits, {importData.entries.length}{" "}
               check-ins, {importData.tasks.length} tasks,{" "}
               {importData.templates.length} templates,{" "}

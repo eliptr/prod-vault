@@ -380,7 +380,7 @@ test("normalization combines unfinished copies without mutating the input", () =
     ],
   };
   const b = normalizeBackup(input);
-  assert.equal(b.version, 2);
+  assert.equal(b.version, 3);
   assert.equal(b.tasks.length, 2);
   assert.equal(input.tasks.length, 3);
   assert.equal(b.tasks.find((t) => t.showDaily)?.id, tasks[1].id);

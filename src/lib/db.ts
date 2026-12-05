@@ -15,6 +15,7 @@ import {
 } from "./domain";
 export const db = new Dexie("productivity-vault") as Dexie & {
   habits: EntityTable<Habit, "id">;
+  checkins: EntityTable<NonNullable<Backup["checkins"]>[number], "id">;
   entries: EntityTable<Entry, "id">;
   tasks: EntityTable<Task, "id">;
   templates: EntityTable<Template, "id">;
@@ -60,6 +61,7 @@ db.version(3)
       await tx.table(name).bulkPut(b[name]);
     }
   });
+db.version(4).stores({ checkins: "id" });
 export async function snapshot(): Promise<Backup> {
   const [habits, entries, tasks, templates, projects, goals, settings] =
     await Promise.all([
@@ -72,7 +74,8 @@ export async function snapshot(): Promise<Backup> {
       db.settings.get("settings"),
     ]);
   return {
-    version: 2,
+    version: 3,
+    checkins: await db.checkins.toArray(),
     exportedAt: new Date().toISOString(),
     habits,
     entries,
@@ -96,6 +99,7 @@ export async function restore(input: unknown) {
     for (const name of [
       "habits",
       "entries",
+      "checkins",
       "tasks",
       "templates",
       "projects",

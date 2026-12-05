@@ -128,7 +128,26 @@ export const settingsSchema = z.object({
 });
 export const backupSchema = z
   .object({
-    version: z.union([z.literal(1), z.literal(2)]),
+    version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    checkins: z
+      .array(
+        z.object({
+          id: dateSchema,
+          mood: z.number().int().min(0).max(5).nullable(),
+          lines: z
+            .array(
+              z.object({
+                id: z.string().min(1),
+                text: z.string().trim().min(1).max(500),
+              }),
+            )
+            .refine(
+              (lines) => new Set(lines.map((l) => l.id)).size === lines.length,
+              "Duplicate line IDs",
+            ),
+        }),
+      )
+      .optional(),
     exportedAt: z.string().datetime(),
     habits: z.array(habitSchema),
     entries: z.array(entrySchema),
@@ -139,6 +158,13 @@ export const backupSchema = z
     settings: settingsSchema,
   })
   .superRefine((v, ctx) => {
+    if (v.version === 3 && !v.checkins)
+      ctx.addIssue({ code: "custom", message: "Missing check-ins" });
+    if (
+      v.checkins &&
+      new Set(v.checkins.map((c) => c.id)).size !== v.checkins.length
+    )
+      ctx.addIssue({ code: "custom", message: "Duplicate check-in dates" });
     for (const key of [
       "habits",
       "entries",
@@ -364,7 +390,7 @@ export function normalizeBackup(input: unknown) {
       });
     template.retired = true;
   }
-  return { ...b, version: 2 as const };
+  return { ...b, checkins: b.checkins ?? [], version: 3 as const };
 }
 export function projectProgress(id: string, tasks: Task[], today: string) {
   const items = tasks.filter(

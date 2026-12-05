@@ -13,6 +13,9 @@ test("weekly sessions, goals, project tasks, daily display, and offline persiste
   await page.getByRole("button", { name: "Save habit" }).click();
   await page.getByRole("button", { name: "Complete Gym", exact: true }).click();
   await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+  await page.locator(".ci.quick").click();
+  await expect(page.locator(".reflection")).toContainText("Gym · 1");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Reopen Gym", exact: true }).click();
   await expect(page.getByText("0 / 3", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Complete Gym", exact: true }).click();
@@ -93,6 +96,12 @@ test("weekly sessions, goals, project tasks, daily display, and offline persiste
       exact: true,
     }),
   ).toHaveCount(0);
+  await page.locator(".ci.quick").click();
+  await expect(page.locator(".reflection")).toContainText("Book trainer");
+  await page.locator("#ci-line").fill("Made a call");
+  await page.locator("#ci-line").press("Enter");
+  await expect(page.locator(".reflection")).toContainText("Made a call");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   const project = page.locator(".project-record").filter({
     has: page.getByRole("button", { name: "Fitness", exact: true }),
   });
@@ -100,6 +109,10 @@ test("weekly sessions, goals, project tasks, daily display, and offline persiste
   await project
     .getByRole("button", { name: "Reopen Book trainer", exact: true })
     .click();
+  await page.locator(".ci.quick").click();
+  await expect(page.locator(".reflection")).not.toContainText("Book trainer");
+  await expect(page.locator(".reflection")).toContainText("Made a call");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(
     tasksSection.getByRole("button", {
       name: "Complete Book trainer",

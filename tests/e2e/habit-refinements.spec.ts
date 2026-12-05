@@ -134,7 +134,7 @@ test("weekly days, historical corrections, goals and backups agree without rewri
   const backup = JSON.parse(
     await readFile((await (await pending).path())!, "utf8"),
   );
-  expect(backup.version).toBe(2);
+  expect(backup.version).toBe(3);
   expect(
     backup.entries.find((e: { date: string }) => e.date === "2026-11-02").value,
   ).toBe(3);

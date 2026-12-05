@@ -151,7 +151,7 @@ test("screen navigation leaves stored records and backup structure intact", asyn
     await expect(page.locator(".section-heading h1")).toBeVisible();
   }
   const after = await backup();
-  expect(after.version).toBe(2);
+  expect(after.version).toBe(3);
   for (const table of [
     "habits",
     "entries",
