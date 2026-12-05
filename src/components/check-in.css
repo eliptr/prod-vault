@@ -2,28 +2,17 @@
   font-size: 0.875rem;
   color: var(--text);
 }
-.ci.quick,
 .ci.journal {
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-.ci.quick,
 .ci-bar,
 .activity-line {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.ci.quick {
-  padding: 0 12px;
-  min-height: 44px;
-  color: var(--green);
-}
-.quick span {
-  margin-left: auto;
-  color: var(--muted);
 }
 .ci button {
   min-height: 44px;

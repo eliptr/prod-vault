@@ -761,14 +761,7 @@ export default function Vault() {
               </button>
             </div>
           )}
-          {(page === "today" || page === "mood") && (
-            <CheckIn
-              key={page}
-              data={data}
-              today={today}
-              chart={page === "mood"}
-            />
-          )}
+          {page === "mood" && <CheckIn data={data} today={today} />}
           {page === "today" && (
             <>
               <Summary
@@ -1338,7 +1331,7 @@ export default function Vault() {
             }}
           >
             <n.icon size={18} aria-hidden="true" />
-            <span>{n.label}</span>
+            <span className="sr-only">{n.label}</span>
           </a>
         ))}
       </nav>

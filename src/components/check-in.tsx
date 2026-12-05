@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Pencil,
   Trash2,
-  NotebookPen,
   Check,
   Activity,
 } from "lucide-react";
@@ -51,126 +50,114 @@ function Face({ score }: { score: number }) {
 export default function CheckIn({
   data,
   today,
-  chart,
 }: {
   data: Backup;
   today: string;
-  chart: boolean;
 }) {
   const [date, open] = useState<string>(),
     [selected, month] = useState<string>();
   const start = selected ?? first(today),
     next = first(addDays(start, 31));
   const records = new Map(data.checkins?.map((c) => [c.id, c]));
-  const mood = records.get(today)?.mood;
   return (
     <>
-      {!chart ? (
-        <button className="ci quick" onClick={() => open(today)}>
-          {mood ? <Face score={mood} /> : <NotebookPen size={19} />}
-          <strong>Check-in</strong>
-          <span>{mood == null ? "Mood & progress" : labels[mood]}</span>
-          <ChevronRight size={16} />
-        </button>
-      ) : (
-        <section className="ci journal">
-          <div className="journal-top">
-            <div className="ci-bar">
-              <button
-                aria-label="Previous month"
-                onClick={() => month(first(addDays(start, -1)))}
-              >
-                <ChevronLeft />
-              </button>
-              <strong aria-live="polite">
-                {format(start, { month: "long", year: "numeric" })}
-              </strong>
-              <button
-                aria-label="Next month"
-                disabled={next > today}
-                onClick={() => month(next)}
-              >
-                <ChevronRight />
-              </button>
-              <button
-                onClick={() => {
-                  month(undefined);
-                  requestAnimationFrame(() =>
-                    document
-                      .querySelector(".journal [aria-current]")
-                      ?.scrollIntoView({ block: "center" }),
-                  );
-                }}
-              >
-                Today
-              </button>
-            </div>
-            <div className="journal-grid">
-              <span>Day</span>
-              {scores.map((i) => (
-                <span key={i}>
-                  <Face score={i} />
-                  {labels[i]}
-                </span>
-              ))}
-            </div>
+      <section className="ci journal">
+        <div className="journal-top">
+          <div className="ci-bar">
+            <button
+              aria-label="Previous month"
+              onClick={() => month(first(addDays(start, -1)))}
+            >
+              <ChevronLeft />
+            </button>
+            <strong aria-live="polite">
+              {format(start, { month: "long", year: "numeric" })}
+            </strong>
+            <button
+              aria-label="Next month"
+              disabled={next > today}
+              onClick={() => month(next)}
+            >
+              <ChevronRight />
+            </button>
+            <button
+              onClick={() => {
+                month(undefined);
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector(".journal [aria-current]")
+                    ?.scrollIntoView({ block: "center" }),
+                );
+              }}
+            >
+              Today
+            </button>
           </div>
-          {daysBetween(start, addDays(next, -1)).map((d) => {
-            const r = records.get(d),
-              m = r?.mood,
-              n =
-                d < today && addDays(d, 1) < next
-                  ? records.get(addDays(d, 1))?.mood
-                  : null;
-            return (
-              <button
-                key={d}
-                className="journal-day"
-                disabled={d > today}
-                aria-current={d === today ? "date" : undefined}
-                aria-label={
-                  format(d) +
-                  ", " +
-                  (m == null ? "Unrated" : labels[m]) +
-                  (r?.lines.length ? ", notes" : "")
-                }
-                onClick={() => open(d)}
-              >
-                <span>
-                  {format(d, { weekday: "short" })} <b>{Number(d.slice(-2))}</b>
-                  {!!r?.lines.length && <Pencil size={11} />}
-                </span>
-                <span className="track">
-                  {m === 0 ? (
-                    <small>Hard to tell</small>
-                  ) : m ? (
-                    <>
-                      {!!n && (
-                        <svg
-                          aria-hidden="true"
-                          viewBox="0 0 100 100"
-                          preserveAspectRatio="none"
-                        >
-                          <line
-                            x1={20 * m - 10}
-                            y1="0"
-                            x2={20 * n - 10}
-                            y2="100"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            vectorEffect="non-scaling-stroke"
-                          />
-                        </svg>
-                      )}
-                      <i style={{ left: 20 * m - 10 + "%" }} />
-                    </>
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
-        </section>
-      )}
+          <div className="journal-grid">
+            <span>Day</span>
+            {scores.map((i) => (
+              <span key={i}>
+                <Face score={i} />
+                {labels[i]}
+              </span>
+            ))}
+          </div>
+        </div>
+        {daysBetween(start, addDays(next, -1)).map((d) => {
+          const r = records.get(d),
+            m = r?.mood,
+            n =
+              d < today && addDays(d, 1) < next
+                ? records.get(addDays(d, 1))?.mood
+                : null;
+          return (
+            <button
+              key={d}
+              className="journal-day"
+              disabled={d > today}
+              aria-current={d === today ? "date" : undefined}
+              aria-label={
+                format(d) +
+                ", " +
+                (m == null ? "Unrated" : labels[m]) +
+                (r?.lines.length ? ", notes" : "")
+              }
+              onClick={() => open(d)}
+            >
+              <span>
+                {format(d, { weekday: "short" })} <b>{Number(d.slice(-2))}</b>
+                {!!r?.lines.length && <Pencil size={11} />}
+              </span>
+              <span className="track">
+                {m === 0 ? (
+                  <small>Hard to tell</small>
+                ) : m ? (
+                  <>
+                    {!!n && (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                      >
+                        <line
+                          x1={20 * m - 10}
+                          y1="0"
+                          x2={20 * n - 10}
+                          y2="100"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </svg>
+                    )}
+                    <i style={{ left: 20 * m - 10 + "%" }} />
+                  </>
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+      </section>
       {date && (
         <Sheet
           data={data}

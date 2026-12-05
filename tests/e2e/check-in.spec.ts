@@ -4,7 +4,19 @@ test("daily check-in and monthly history", async ({ page, context }, info) => {
   await page.goto(url);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.locator(".quick.ci").click();
+  await expect(
+    page.getByRole("heading", { name: "Today", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Check-in", { exact: true })).toHaveCount(0);
+  if (await page.locator(".bottom-nav").isVisible()) {
+    await page.getByRole("link", { name: "More", exact: true }).click();
+    await expect(page.locator(".bottom-nav .active span")).toHaveCSS(
+      "width",
+      "1px",
+    );
+  }
+  await page.getByRole("link", { name: "Mood & progress" }).click();
+  await page.locator(".journal-day[aria-current]").click();
   const input = page.getByLabel("What did you do or work on?");
   await input.fill("Started");
   await input.press("Enter");
