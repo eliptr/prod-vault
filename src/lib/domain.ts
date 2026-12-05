@@ -128,11 +128,12 @@ export const settingsSchema = z.object({
 });
 export const backupSchema = z
   .object({
-    version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     checkins: z
       .array(
         z.object({
           id: dateSchema,
+          composure: z.number().int().min(0).max(5).nullable().optional(),
           mood: z.number().int().min(0).max(5).nullable(),
           lines: z
             .array(
@@ -158,7 +159,7 @@ export const backupSchema = z
     settings: settingsSchema,
   })
   .superRefine((v, ctx) => {
-    if (v.version === 3 && !v.checkins)
+    if (v.version >= 3 && !v.checkins)
       ctx.addIssue({ code: "custom", message: "Missing check-ins" });
     if (
       v.checkins &&
@@ -390,7 +391,7 @@ export function normalizeBackup(input: unknown) {
       });
     template.retired = true;
   }
-  return { ...b, checkins: b.checkins ?? [], version: 3 as const };
+  return { ...b, checkins: b.checkins ?? [], version: 4 as const };
 }
 export function projectProgress(id: string, tasks: Task[], today: string) {
   const items = tasks.filter(

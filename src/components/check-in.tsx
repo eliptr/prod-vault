@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,41 +10,196 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { type Backup, addDays, daysBetween, todayIn } from "@/lib/domain";
-import Dialog from "./dialog";
+
 import "./check-in.css";
 
 type Day = NonNullable<Backup["checkins"]>[number];
-const labels = ["Hard to tell", "Very rough", "Rough", "Okay", "Good", "Great"];
 const scores = [1, 2, 3, 4, 5];
 const first = (d: string) => d.slice(0, 8) + "01";
 const format = (
   d: string,
   options: Intl.DateTimeFormatOptions = { dateStyle: "full" },
 ) => new Date(d).toLocaleDateString("en", { ...options, timeZone: "UTC" });
-function Face({ score }: { score: number }) {
+const scales = [
+  { key: "mood", name: "Day", low: "Bad", high: "Great" },
+  { key: "composure", name: "Composure", low: "Overwhelmed", high: "Composed" },
+] as const;
+type Scale = (typeof scales)[number];
+function describe(value: number | null | undefined, scale: Scale) {
+  return value == null
+    ? "Unrated"
+    : value === 0
+      ? "Hard to tell"
+      : value === 1
+        ? "1 · " + scale.low
+        : value === 5
+          ? "5 · " + scale.high
+          : String(value);
+}
+
+function Plot({
+  scale,
+  days,
+  records,
+  index,
+  max,
+  select,
+}: {
+  scale: Scale;
+  days: string[];
+  records: Map<string, Day>;
+  index: number;
+  max: number;
+  select: (i: number) => void;
+}) {
+  const x = (i: number) => (100 * (i + 0.5)) / days.length + "%";
+  const y = (n: number) => 9 + (5 - n) * 14;
+  const values = days.map((d, i) =>
+    i <= max ? records.get(d)?.[scale.key] : null,
+  );
+  const value = describe(values[index], scale);
+  function point(e: React.PointerEvent<SVGSVGElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    select(
+      Math.max(
+        0,
+        Math.min(
+          max,
+          Math.floor(((e.clientX - rect.left) * days.length) / rect.width),
+        ),
+      ),
+    );
+  }
   return (
-    <svg
-      aria-hidden="true"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <path
-        d={
-          "M8.5 9v.5 M15.5 9v.5 M7.5 " +
-          (18 - score) +
-          " Q12 " +
-          (6 + 3 * score) +
-          " 16.5 " +
-          (18 - score)
-        }
-      />
-    </svg>
+    <div className={"month-plot " + scale.key}>
+      <div className="plot-title">
+        <strong>{scale.name}</strong>
+        <span>{value}</span>
+      </div>
+      <div className="plot-row">
+        <svg width="18" height="108" aria-hidden="true">
+          {[5, 3, 1].map((n) => (
+            <text key={n} x="1" y={y(n) + 4}>
+              {n}
+            </text>
+          ))}
+          <text x="1" y="84">
+            ?
+          </text>
+        </svg>
+        <svg
+          className="plot"
+          width="100%"
+          height="108"
+          role="slider"
+          tabIndex={0}
+          aria-label={scale.name + " chart date"}
+          aria-valuemin={1}
+          aria-valuemax={max + 1}
+          aria-valuenow={index + 1}
+          aria-valuetext={format(days[index]) + ", " + value}
+          onKeyDown={(e) => {
+            const target = (
+              {
+                ArrowLeft: index - 1,
+                ArrowDown: index - 1,
+                ArrowRight: index + 1,
+                ArrowUp: index + 1,
+                Home: 0,
+                End: max,
+              } as Record<string, number>
+            )[e.key];
+            if (target != null) {
+              e.preventDefault();
+              select(Math.max(0, Math.min(max, target)));
+            }
+          }}
+          onPointerDown={(e) => {
+            if (e.isPrimary && e.button === 0) {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              point(e);
+            }
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) point(e);
+          }}
+        >
+          {scores.map((n) => (
+            <line
+              key={n}
+              x1="0"
+              x2="100%"
+              y1={y(n)}
+              y2={y(n)}
+              stroke="var(--line)"
+            />
+          ))}
+          {max < days.length - 1 && (
+            <rect
+              x={(100 * (max + 1)) / days.length + "%"}
+              width="100%"
+              height="88"
+              fill="var(--subtle)"
+              opacity=".7"
+            />
+          )}
+          <line
+            x1={x(index)}
+            x2={x(index)}
+            y1="1"
+            y2="87"
+            stroke="currentColor"
+            strokeWidth="8"
+            opacity=".16"
+          />
+          <line
+            x1={x(index)}
+            x2={x(index)}
+            y1="1"
+            y2="87"
+            stroke="currentColor"
+            strokeDasharray="2 3"
+          />
+          {values.map((n, i) => {
+            const prev = values[i - 1];
+            return n && prev ? (
+              <line
+                className="trend"
+                key={i}
+                x1={x(i - 1)}
+                x2={x(i)}
+                y1={y(prev)}
+                y2={y(n)}
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+            ) : null;
+          })}
+          {values.map((n, i) =>
+            n == null ? null : (
+              <circle
+                key={i}
+                cx={x(i)}
+                cy={n ? y(n) : 80}
+                r={i === index ? 3.6 : 2.5}
+                fill={n ? "currentColor" : "var(--surface)"}
+                stroke="currentColor"
+              />
+            ),
+          )}
+          {[0, 7, 14, 21, days.length - 1].map((i) => (
+            <text
+              key={i}
+              x={x(i)}
+              y="102"
+              textAnchor={i === days.length - 1 ? "end" : "middle"}
+            >
+              {i + 1}
+            </text>
+          ))}
+        </svg>
+      </div>
+    </div>
   );
 }
 export default function CheckIn({
@@ -54,146 +209,108 @@ export default function CheckIn({
   data: Backup;
   today: string;
 }) {
-  const [date, open] = useState<string>(),
-    [selected, month] = useState<string>();
-  const start = selected ?? first(today),
+  const [selected, setDate] = useState<string>();
+  const date = selected && selected < today ? selected : today;
+  const start = first(date),
     next = first(addDays(start, 31));
-  const records = new Map(data.checkins?.map((c) => [c.id, c]));
+  const days = daysBetween(start, addDays(next, -1));
+  const index = days.indexOf(date),
+    max = next > today ? days.indexOf(today) : days.length - 1;
+  const records = useMemo(
+    () => new Map(data.checkins?.map((c) => [c.id, c])),
+    [data.checkins],
+  );
+  function month(d: string) {
+    const end = addDays(first(addDays(d, 31)), -1);
+    const target = addDays(d, index);
+    setDate([target, end, today].sort()[0]);
+  }
   return (
-    <>
-      <section className="ci journal">
-        <div className="journal-top">
-          <div className="ci-bar">
-            <button
-              aria-label="Previous month"
-              onClick={() => month(first(addDays(start, -1)))}
-            >
-              <ChevronLeft />
-            </button>
-            <strong aria-live="polite">
-              {format(start, { month: "long", year: "numeric" })}
-            </strong>
-            <button
-              aria-label="Next month"
-              disabled={next > today}
-              onClick={() => month(next)}
-            >
-              <ChevronRight />
-            </button>
-            <button
-              onClick={() => {
-                month(undefined);
-                requestAnimationFrame(() =>
-                  document
-                    .querySelector(".journal [aria-current]")
-                    ?.scrollIntoView({ block: "center" }),
-                );
-              }}
-            >
-              Today
-            </button>
-          </div>
-          <div className="journal-grid">
-            <span>Day</span>
-            {scores.map((i) => (
-              <span key={i}>
-                <Face score={i} />
-                {labels[i]}
-              </span>
-            ))}
-          </div>
+    <div className="ci journal">
+      <section className="month-panel" aria-label="Monthly ratings">
+        <div className="ci-bar">
+          <button
+            aria-label="Previous month"
+            onClick={() => month(first(addDays(start, -1)))}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <strong>{format(date, { month: "long", year: "numeric" })}</strong>
+          <button
+            aria-label="Next month"
+            disabled={next > today}
+            onClick={() => month(next)}
+          >
+            <ChevronRight size={18} />
+          </button>
+          <button onClick={() => setDate(undefined)}>Today</button>
         </div>
-        {daysBetween(start, addDays(next, -1)).map((d) => {
-          const r = records.get(d),
-            m = r?.mood,
-            n =
-              d < today && addDays(d, 1) < next
-                ? records.get(addDays(d, 1))?.mood
-                : null;
-          return (
-            <button
-              key={d}
-              className="journal-day"
-              disabled={d > today}
-              aria-current={d === today ? "date" : undefined}
-              aria-label={
-                format(d) +
-                ", " +
-                (m == null ? "Unrated" : labels[m]) +
-                (r?.lines.length ? ", notes" : "")
-              }
-              onClick={() => open(d)}
-            >
-              <span>
-                {format(d, { weekday: "short" })} <b>{Number(d.slice(-2))}</b>
-                {!!r?.lines.length && <Pencil size={11} />}
-              </span>
-              <span className="track">
-                {m === 0 ? (
-                  <small>Hard to tell</small>
-                ) : m ? (
-                  <>
-                    {!!n && (
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                      >
-                        <line
-                          x1={20 * m - 10}
-                          y1="0"
-                          x2={20 * n - 10}
-                          y2="100"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                      </svg>
-                    )}
-                    <i style={{ left: 20 * m - 10 + "%" }} />
-                  </>
-                ) : null}
-              </span>
-            </button>
-          );
-        })}
+        {scales.map((scale) => (
+          <Plot
+            key={scale.key}
+            {...{ scale, days, records, index, max }}
+            select={(i) => setDate(days[i])}
+          />
+        ))}
+        <div className="plot-key">
+          ○ Hard to tell · Tap or drag to select a day
+        </div>
       </section>
-      {date && (
-        <Sheet
+      <section className="day-panel" aria-label="Daily recap">
+        <div className="ci-bar">
+          <button
+            aria-label="Previous day"
+            onClick={() => setDate(addDays(date, -1))}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <strong aria-live="polite">
+            {format(date, {
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </strong>
+          <button
+            aria-label="Next day"
+            disabled={date === today}
+            onClick={() => setDate(addDays(date, 1))}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+        <Recap
           data={data}
           record={records.get(date) ?? { id: date, mood: null, lines: [] }}
-          close={() => open(undefined)}
         />
-      )}
-    </>
+      </section>
+    </div>
   );
 }
 
-function Sheet({
-  data,
-  record,
-  close,
-}: {
-  data: Backup;
-  record: Day;
-  close: () => void;
-}) {
-  const [draft, text] = useState(""),
-    [editing, edit] = useState<string>(),
+type Draft = { text?: string; editing?: string };
+function Recap({ data, record }: { data: Backup; record: Day }) {
+  const { id, lines } = record;
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({}),
     [error, fail] = useState(false),
     [busy, pending] = useState(false);
-  const { id, mood, lines } = record;
+  const { text: draft = "", editing } = drafts[id] ?? {};
+  const update = (v: Draft) =>
+    setDrafts((old) => ({ ...old, [id]: { ...old[id], ...v } }));
+  const text = (value: string) => update({ text: value });
+  const edit = (editing?: string) => update({ editing });
   async function save(change: (d: Day) => void) {
     fail(false);
     try {
       await db.transaction("rw", db.checkins, async () => {
-        const day = (await db.checkins.get(id)) ?? {
+        const day: Day = (await db.checkins.get(id)) ?? {
           id,
           mood: null,
           lines: [],
         };
         change(day);
-        if (day.mood === null && !day.lines.length)
+        if (day.mood === null && day.composure == null && !day.lines.length)
           await db.checkins.delete(id);
         else await db.checkins.put(day);
       });
@@ -209,151 +326,153 @@ function Sheet({
   };
   const discard = () =>
     !draft.trim() || window.confirm("Discard this unsaved line?");
-  const finish = () => {
-    if (!busy && discard()) close();
-  };
-  const tasks = data.tasks.filter(
-    (t) =>
-      t.done &&
-      t.completedAt &&
-      todayIn(data.settings.timezone, new Date(t.completedAt)) === id,
-  );
+  const tasksByDay = useMemo(() => {
+    const groups = new Map<string, Backup["tasks"]>();
+    for (const t of data.tasks)
+      if (t.done && t.completedAt) {
+        const day = todayIn(data.settings.timezone, new Date(t.completedAt));
+        const list = groups.get(day) ?? [];
+        list.push(t);
+        groups.set(day, list);
+      }
+    return groups;
+  }, [data.tasks, data.settings.timezone]);
+  const tasks = tasksByDay.get(id) ?? [];
   const logs = data.entries.filter((e) => e.date === id);
   return (
-    <Dialog
-      title={format(id, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })}
-      onClose={finish}
-      footer={
-        <button className="primary" onClick={finish}>
-          Done
-        </button>
-      }
-    >
-      <div className="ci reflection">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const value = draft.trim();
-            if (!value || busy) return;
-            pending(true);
-            if (
-              await save((d) => {
-                const line = d.lines.find((l) => l.id === editing);
-                if (line) line.text = value;
-                else d.lines.push({ id: crypto.randomUUID(), text: value });
-              })
-            )
-              reset();
-            pending(false);
-          }}
-        >
-          <label htmlFor="ci-line">What did you do or work on?</label>
-          <div className="ci-bar">
-            <input
-              id="ci-line"
-              placeholder="Even a small start"
-              maxLength={500}
-              readOnly={busy}
-              value={draft}
-              onChange={(e) => text(e.target.value)}
-            />
-            <button disabled={busy || !draft.trim()}>
-              {editing ? "Save" : "Add"}
-            </button>
-          </div>
-          {editing && (
-            <button type="button" onClick={reset}>
-              Cancel edit
-            </button>
-          )}
-        </form>
-        {error && <p role="alert">Couldn’t save. Please try again.</p>}
-        {lines.map((l) => (
-          <div className="ci-bar" key={l.id}>
-            <span>{l.text}</span>
-            <button
-              disabled={busy}
-              aria-label={"Edit " + l.text}
-              onClick={() => {
-                if (discard()) {
-                  edit(l.id);
-                  text(l.text);
-                  document.getElementById("ci-line")?.focus();
-                }
-              }}
-            >
-              <Pencil size={16} />
-            </button>
-            <button
-              disabled={busy || editing === l.id}
-              aria-label={"Delete " + l.text}
-              onClick={() => {
-                if (confirm("Delete this line?"))
-                  void save((d) => {
-                    d.lines = d.lines.filter((x) => x.id !== l.id);
-                  });
-              }}
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
-        ))}
-        <h3>Mood</h3>
-        <div className="choices">
-          {[...scores, 0].map((i) => (
-            <button
-              key={i}
-              aria-pressed={mood === i}
-              onClick={() =>
-                save((d) => {
-                  d.mood = i;
-                })
-              }
-            >
-              {i > 0 && <Face score={i} />}
-              {labels[i]}
-            </button>
-          ))}
-          <button
-            disabled={mood == null}
-            onClick={() =>
-              save((d) => {
-                d.mood = null;
-              })
-            }
+    <div className="reflection">
+      {scales.map((scale) => {
+        const value = record[scale.key];
+        const rate = (n: number | null) =>
+          save((d) => {
+            d[scale.key] = n;
+          });
+        return (
+          <div
+            className={"rating " + scale.key}
+            key={scale.key}
+            role="group"
+            aria-label={scale.name}
           >
-            Clear mood
+            <div className="rating-title">
+              <strong>{scale.name}</strong>
+              <button aria-pressed={value === 0} onClick={() => rate(0)}>
+                Hard to tell
+              </button>
+              <button disabled={value == null} onClick={() => rate(null)}>
+                Clear
+              </button>
+            </div>
+            <div className="choices">
+              {scores.map((n) => (
+                <button
+                  key={n}
+                  aria-pressed={value === n}
+                  aria-label={describe(n, scale)}
+                  onClick={() => rate(n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="endpoints">
+              <span>{scale.low}</span>
+              <span>{scale.high}</span>
+            </div>
+          </div>
+        );
+      })}
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const value = draft.trim();
+          if (!value || busy) return;
+          pending(true);
+          if (
+            await save((d) => {
+              const line = d.lines.find((l) => l.id === editing);
+              if (line) line.text = value;
+              else d.lines.push({ id: crypto.randomUUID(), text: value });
+            })
+          )
+            reset();
+          pending(false);
+        }}
+      >
+        <label htmlFor="ci-line">What did you do or work on?</label>
+        <div className="ci-bar">
+          <input
+            id="ci-line"
+            placeholder="Even a small start"
+            maxLength={500}
+            readOnly={busy}
+            value={draft}
+            onChange={(e) => text(e.target.value)}
+          />
+          <button disabled={busy || !draft.trim()}>
+            {editing ? "Save" : "Add"}
           </button>
         </div>
-        <h3>Activity from the app</h3>
-        {!tasks.length && !logs.length ? (
-          <p>No tasks or habits recorded.</p>
-        ) : (
-          <>
-            <p>Updates when tasks or habit logs change.</p>
-            {tasks.map((t) => (
-              <div className="activity-line" key={t.id}>
-                <Check size={16} aria-label="Completed task" />
-                {t.title}
-              </div>
-            ))}
-            {logs.map((e) => {
-              const h = data.habits.find((h) => h.id === e.habitId);
-              return (
-                <div className="activity-line" key={e.id}>
-                  <Activity size={16} aria-label="Habit" />
-                  {h?.title} · {e.value} {h?.unit}
-                </div>
-              );
-            })}
-          </>
+        {editing && (
+          <button type="button" onClick={reset}>
+            Cancel edit
+          </button>
         )}
-      </div>
-    </Dialog>
+      </form>
+      {error && <p role="alert">Couldn’t save. Please try again.</p>}
+      {lines.map((l) => (
+        <div className="ci-bar" key={l.id}>
+          <span className="bullet">{l.text}</span>
+          <button
+            disabled={busy}
+            aria-label={"Edit " + l.text}
+            onClick={() => {
+              if (discard()) {
+                edit(l.id);
+                text(l.text);
+                document.getElementById("ci-line")?.focus();
+              }
+            }}
+          >
+            <Pencil size={16} />
+          </button>
+          <button
+            disabled={busy || editing === l.id}
+            aria-label={"Delete " + l.text}
+            onClick={() => {
+              if (confirm("Delete this line?"))
+                void save((d) => {
+                  d.lines = d.lines.filter((x) => x.id !== l.id);
+                });
+            }}
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+      ))}
+      <h3>Activity from the app</h3>
+      {!tasks.length && !logs.length ? (
+        <p>No tasks or habits recorded.</p>
+      ) : (
+        <>
+          <p>Updates when tasks or habit logs change.</p>
+          {tasks.map((t) => (
+            <div className="activity-line" key={t.id}>
+              <Check size={16} aria-label="Completed task" />
+              {t.title}
+            </div>
+          ))}
+          {logs.map((e) => {
+            const h = data.habits.find((h) => h.id === e.habitId);
+            return (
+              <div className="activity-line" key={e.id}>
+                <Activity size={16} aria-label="Habit" />
+                {h?.title} · {e.value} {h?.unit}
+              </div>
+            );
+          })}
+        </>
+      )}
+    </div>
   );
 }

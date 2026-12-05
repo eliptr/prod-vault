@@ -74,7 +74,7 @@ export async function snapshot(): Promise<Backup> {
       db.settings.get("settings"),
     ]);
   return {
-    version: 3,
+    version: 4,
     checkins: await db.checkins.toArray(),
     exportedAt: new Date().toISOString(),
     habits,

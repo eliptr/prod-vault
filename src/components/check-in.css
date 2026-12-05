@@ -2,7 +2,8 @@
   font-size: 0.875rem;
   color: var(--text);
 }
-.ci.journal {
+.month-panel,
+.day-panel {
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -77,115 +78,102 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
-.choices button,
-.journal-grid span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  font-size: 0.75rem;
-  line-height: 1.15;
-  gap: 5px;
-  padding: 7px 0;
-  overflow-wrap: anywhere;
-}
-.choices button {
-  background: var(--subtle);
-  border-radius: 10px;
-  justify-content: flex-start;
-}
-.choices button:nth-child(6) {
-  grid-column: span 3;
-  justify-content: center;
-}
-.choices button:last-child {
-  grid-column: span 2;
-  background: none;
-  justify-content: center;
-}
-.choices [aria-pressed="true"] {
-  background: var(--green);
-  color: var(--surface);
-}
+
 .ci.journal {
-  max-width: 680px;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
   margin-inline: auto;
-  --day: clamp(68px, 20%, 110px);
+  --accent: var(--green);
 }
-.journal-top {
-  position: sticky;
-  top: var(--safe-area-top);
-  background: var(--surface);
-  border-radius: 14px 14px 0 0;
-  z-index: 2;
-  border-bottom: 1px solid var(--line);
+.composure {
+  --accent: #536695;
 }
-.journal-top .ci-bar {
+[data-theme="dark"] .composure {
+  --accent: #b5c6f2;
+}
+.month-panel,
+.day-panel {
+  padding: 0 clamp(10px, 3vw, 20px) 14px;
+}
+.day-panel {
+  margin-top: 10px;
+}
+.plot-title,
+.rating-title,
+.endpoints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plot-title,
+.rating-title {
+  color: var(--accent);
+}
+.plot-title {
+  margin: 4px 0;
+}
+.plot-title span,
+.endpoints,
+.plot-key,
+.rating-title button {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.plot-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  color: var(--accent);
+}
+.plot-row text {
+  font-size: 11px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.plot {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+.plot:focus-visible {
+  outline: 2px solid currentColor;
+}
+.plot-key {
+  text-align: center;
+  margin-top: 4px;
+}
+.rating-title strong {
+  margin-right: auto;
+}
+.rating-title button {
+  min-width: 44px;
   padding: 0 6px;
 }
-.journal-grid {
-  display: grid;
-  grid-template-columns: var(--day) repeat(5, minmax(0, 1fr));
-  color: var(--green);
+.rating-title [aria-pressed="true"] {
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 700;
 }
-.ci .journal-day {
-  width: 100%;
-  padding: 0;
-  height: max(44px, 2.8rem);
-  box-shadow: inset 0 -1px var(--line);
-  scroll-margin-top: 140px;
-}
-.journal-day[aria-current] {
-  background: var(--soft);
-}
-.journal-day > span:first-child {
-  width: var(--day);
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-}
-.track {
-  flex: 1;
-  position: relative;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  color: var(--green);
-  background: linear-gradient(
-      90deg,
-      transparent calc(50% - 0.5px),
-      var(--line) 50%,
-      transparent calc(50% + 0.5px)
-    )
-    0 0 /20% 100%;
-}
-.track small {
-  background: var(--subtle);
-  padding: 3px 8px;
+.choices button {
   border-radius: 8px;
+  background: var(--subtle);
+  font-weight: 600;
 }
-.track i,
-.track svg {
-  position: absolute;
-  top: 50%;
-  z-index: 1;
-  pointer-events: none;
+.choices [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--surface);
 }
-.track svg {
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.65;
+.endpoints {
+  margin: 4px 2px;
 }
-.track i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translate(-50%, -50%);
+.reflection form {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
 }
-.reflection {
-  padding: 14px 12px 18px;
+.bullet {
+  display: list-item;
+  list-style: disc;
+  margin-left: 16px;
 }

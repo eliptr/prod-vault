@@ -16,43 +16,78 @@ test("daily check-in and monthly history", async ({ page, context }, info) => {
     );
   }
   await page.getByRole("link", { name: "Mood & progress" }).click();
-  await page.locator(".journal-day[aria-current]").click();
+
   const input = page.getByLabel("What did you do or work on?");
   await input.fill("Started");
   await input.press("Enter");
   await button("Edit Started").click();
   await input.fill("Opened the bills");
   await button("Save").click();
-  await button("Hard to tell").click();
-  await expect(button("Hard to tell")).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: info.outputPath("sheet.png") });
-  await button("Done").click();
-  await page.goto(url + "#mood");
-  const current = page.locator(".journal-day[aria-current]");
-  await expect(current).toContainText("Hard to tell");
-  await current.click();
+  const rate = (scale: string, value: string) =>
+    page.getByRole("group", { name: scale }).getByText(value, { exact: true });
+  const day = (v: string) => rate("Day", v);
+  const calm = (v: string) => rate("Composure", v);
+  await day("5").click();
+  await calm("1").click();
+  await day("Clear").click();
+  await expect(calm("1")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Edit Opened the bills")).toBeVisible();
+  await input.fill("Draft today");
+  await button("Previous day").click();
+  await expect(input).toHaveValue("");
+  await button("Next day").click();
+  await expect(input).toHaveValue("Draft today");
+  await expect(button("Next day")).toBeDisabled();
   page.once("dialog", (d) => d.accept());
   await button("Delete Opened the bills").click();
-  await button("Clear mood").click();
-  await button("Done").click();
+  await expect(button("Edit Opened the bills")).toHaveCount(0);
+  const slider = page.getByRole("slider").first();
   await button("Previous month").click();
-  for (const [i, label] of [
-    "Good",
-    "Okay",
-    "Hard to tell",
-    "Great",
-  ].entries()) {
-    await page.locator(".journal-day").nth(i).click();
-    await button(label).click();
-    await button("Done").click();
+  while ((await slider.getAttribute("aria-valuemax")) !== "31")
+    await button("Previous month").click();
+  await slider.press("Home");
+  for (const [i, v] of ["5", "3", "Hard to tell", "4"].entries()) {
+    if (i) await button("Next day").click();
+    await day(v).click();
+    await calm(String(i + 1)).click();
   }
-  await expect(page.locator(".track line")).toHaveCount(1);
-  await page.screenshot({ path: info.outputPath("chart.png") });
+  await expect(page.locator(".mood .trend")).toHaveCount(1);
+  await expect(page.locator(".composure .trend")).toHaveCount(3);
+  await slider.press("ArrowLeft");
+  await expect(day("Hard to tell")).toHaveAttribute("aria-pressed", "true");
   if (info.project.name === "mobile") {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await slider.scrollIntoViewIfNeeded();
+    const rect = (await slider.boundingBox())!;
+    await page.touchscreen.tap(rect.x + rect.width - 4, rect.y + 30);
+    await expect(slider).toHaveAttribute("aria-valuenow", "31");
+    await page.mouse.move(rect.x + 4, rect.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + (rect.width * 3.5) / 31, rect.y + 30);
+    await page.mouse.up();
+    await expect(page.getByRole("slider").last()).toHaveAttribute(
+      "aria-valuenow",
+      "4",
+    );
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        colorScheme,
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(320);
+      await page.screenshot({
+        path: info.outputPath(colorScheme + ".png"),
+        scale: "css",
+        fullPage: true,
+      });
+    }
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await context.setOffline(true);
   }
   await page.reload();
-  await button("Previous month").click();
-  await expect(page.locator(".track i")).toHaveCount(3);
+  await expect(calm("1")).toHaveAttribute("aria-pressed", "true");
+  await expect(day("Clear")).toBeDisabled();
 });

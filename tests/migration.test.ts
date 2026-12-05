@@ -114,7 +114,7 @@ test("transactional v2 database upgrade, recovery snapshot, and v1/v2 restore", 
   legacy.close();
   await db.open();
   let b = await snapshot();
-  assert.equal(b.version, 3);
+  assert.equal(b.version, 4);
   assert.equal(b.tasks.length, 2);
   assert.equal(b.habits[0].period, "daily");
   assert.equal(b.tasks.find((t) => t.showDaily)?.notes, "earliest note");
@@ -147,6 +147,13 @@ test("transactional v2 database upgrade, recovery snapshot, and v1/v2 restore", 
     restore({ ...v2, version: 3, checkins: [day, day] }),
   );
   assert.deepEqual((await snapshot()).checkins, [day]);
+  const rated = { ...day, composure: 5 };
+  await restore({ ...v2, version: 4, checkins: [rated] });
+  await restore(await snapshot());
+  await assert.rejects(() =>
+    restore({ ...v2, version: 4, checkins: [{ ...rated, composure: 6 }] }),
+  );
+  assert.deepEqual((await snapshot()).checkins, [rated]);
   await restore(v2);
   assert.deepEqual((await snapshot()).checkins, []);
   assert.deepEqual((await snapshot()).tasks, v2.tasks);
