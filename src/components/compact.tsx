@@ -159,11 +159,13 @@ export function Section({
   title,
   count,
   action,
+  disclosure,
   children,
 }: {
   title: string;
   count?: number;
   action?: () => void;
+  disclosure?: { collapsed: boolean; toggle: () => void };
   children: ReactNode;
 }) {
   return (
@@ -173,6 +175,27 @@ export function Section({
           {title}
           {count !== undefined && <span className="count">{count}</span>}
         </h2>
+        {disclosure && (
+          <button
+            className="section-disclosure"
+            aria-label={
+              (disclosure.collapsed ? "Show " : "Hide ") + title.toLowerCase()
+            }
+            aria-expanded={!disclosure.collapsed}
+            onClick={disclosure.toggle}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d={disclosure.collapsed ? "M4 6l4 4 4-4" : "M4 10l4-4 4 4"}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
         {action && (
           <button
             aria-label={`Add ${title === "Habits" ? "habit" : title === "Tasks" ? "task" : title === "Projects" ? "project" : "goal"}`}
@@ -183,7 +206,7 @@ export function Section({
           </button>
         )}
       </header>
-      <div className="panel">{children}</div>
+      {!disclosure?.collapsed && <div className="panel">{children}</div>}
     </section>
   );
 }

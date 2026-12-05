@@ -140,7 +140,9 @@
   outline: none;
 }
 .app-shell:not([data-focus-input="pointer"])
-  .month-plot:has(.plot:focus-visible) .plot-title strong {
+  .month-plot:has(.plot:focus-visible)
+  .plot-title
+  strong {
   text-decoration: underline 3px;
   text-underline-offset: 3px;
 }
@@ -177,4 +179,36 @@
   display: list-item;
   list-style: disc;
   margin-left: 16px;
+}
+.section-title button.section-disclosure {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.calendar-recap {
+  --accent: var(--green);
+  max-width: 480px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.compact-scale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+  color: var(--accent);
+}
+.compact-scale span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.calendar-recap .rating + .rating {
+  margin-top: 10px;
+}
+.calendar-recap .choices {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
 }

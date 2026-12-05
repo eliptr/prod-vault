@@ -278,7 +278,40 @@ export default function CheckIn({
 }
 
 type Draft = { text?: string; editing?: string };
-function Recap({ data, record }: { data: Backup; record: Day }) {
+export function CalendarRecap({
+  data,
+  day,
+  today,
+}: {
+  data: Backup;
+  day: string;
+  today: string;
+}) {
+  const record = data.checkins?.find((c) => c.id === day) ?? {
+    id: day,
+    mood: null,
+    lines: [],
+  };
+  return (
+    <section
+      hidden={day > today}
+      className="ci calendar-recap"
+      aria-label="Daily recap"
+    >
+      <Recap data={data} record={record} compact />
+    </section>
+  );
+}
+
+function Recap({
+  data,
+  record,
+  compact = false,
+}: {
+  data: Backup;
+  record: Day;
+  compact?: boolean;
+}) {
   const { id, lines } = record;
   const [drafts, setDrafts] = useState<Record<string, Draft>>({}),
     [error, fail] = useState(false),
@@ -329,31 +362,45 @@ function Recap({ data, record }: { data: Backup; record: Day }) {
             role="group"
             aria-label={scale.name}
           >
-            <div className="rating-title">
-              <strong>{scale.name}</strong>
-              <button aria-pressed={value === 0} onClick={() => rate(0)}>
-                Hard to tell
-              </button>
-              <button disabled={value == null} onClick={() => rate(null)}>
-                Clear
-              </button>
-            </div>
+            {compact ? (
+              <div className="compact-scale">
+                <strong>{scale.name}</strong>
+                <span>
+                  {scale.low} → {scale.high}
+                </span>
+              </div>
+            ) : (
+              <div className="rating-title">
+                <strong>{scale.name}</strong>
+                <button aria-pressed={value === 0} onClick={() => rate(0)}>
+                  Hard to tell
+                </button>
+                <button disabled={value == null} onClick={() => rate(null)}>
+                  Clear
+                </button>
+              </div>
+            )}
             <div className="choices">
-              {scores.map((n) => (
+              {(compact ? [...scores, 0] : scores).map((n) => (
                 <button
                   key={n}
                   aria-pressed={value === n}
                   aria-label={describe(n, scale)}
-                  onClick={() => rate(n)}
+                  title={
+                    compact && value === n ? "Clear rating" : describe(n, scale)
+                  }
+                  onClick={() => rate(compact && value === n ? null : n)}
                 >
-                  {n}
+                  {n || "?"}
                 </button>
               ))}
             </div>
-            <div className="endpoints">
-              <span>{scale.low}</span>
-              <span>{scale.high}</span>
-            </div>
+            {!compact && (
+              <div className="endpoints">
+                <span>{scale.low}</span>
+                <span>{scale.high}</span>
+              </div>
+            )}
           </div>
         );
       })}
@@ -424,7 +471,7 @@ function Recap({ data, record }: { data: Backup; record: Day }) {
           </button>
         </div>
       ))}
-      {data.settings.showCheckInActivity !== false && (
+      {!compact && data.settings.showCheckInActivity !== false && (
         <AppActivity data={data} id={id} />
       )}
     </div>

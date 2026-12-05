@@ -17,7 +17,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Smile } from "lucide-react";
-import CheckIn from "./check-in";
+import CheckIn, { CalendarRecap } from "./check-in";
 import { db, snapshot, materialize, restore } from "@/lib/db";
 import { compareHabitIcons } from "@/lib/habit-icons";
 import {
@@ -962,7 +962,6 @@ export default function Vault() {
                       <span>{Number(d.slice(-2))}</span>
                       <span className="date-dots">
                         {data.tasks.some((t) => t.due === d) && <i />}
-                        {activeHabits.some((h) => scheduled(h, d)) && <i />}
                       </span>
                     </button>
                   ))}
@@ -990,6 +989,17 @@ export default function Vault() {
               <Section
                 title="Habits"
                 count={activeHabits.filter((h) => scheduled(h, day)).length}
+                disclosure={{
+                  collapsed: !!settings.calendarHabitsCollapsed,
+                  toggle: () =>
+                    run(() =>
+                      db.settings.put({
+                        ...settings,
+                        calendarHabitsCollapsed:
+                          !settings.calendarHabitsCollapsed,
+                      }),
+                    ),
+                }}
               >
                 {activeHabits.some((h) => scheduled(h, day)) ? (
                   activeHabits
@@ -999,6 +1009,7 @@ export default function Vault() {
                   <Empty text="No habits" />
                 )}
               </Section>
+              <CalendarRecap data={data} day={day} today={today} />
             </>
           )}
           {page === "projects" && (

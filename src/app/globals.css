@@ -1578,15 +1578,6 @@ legend {
   .bottom-nav a.active svg {
     stroke-width: 2.25;
   }
-  .bottom-nav a.active::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 20px;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-  }
   .quick-add {
     position: fixed;
     display: block;

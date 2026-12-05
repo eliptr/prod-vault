@@ -126,3 +126,66 @@ test("activity preference hides only the recap activity", async ({ page }) => {
   await page.goto(url + "#mood");
   await expect(activity).toBeVisible();
 });
+test("Calendar task dots, habit visibility and shared daily recap", async ({
+  page,
+}, info) => {
+  const url = process.env.CHECK_URL || "/";
+  const b = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto(url);
+  await b("Add habit").click();
+  await page.getByLabel("Name", { exact: true }).fill("Walk");
+  await b("Save habit").click();
+  await page.goto(url + "#calendar");
+  const habits = page.locator(".section-habits");
+  await expect(habits).toContainText("Walk");
+  await expect(page.locator(".date-dots i")).toHaveCount(0);
+  await page
+    .locator(".section-tasks")
+    .getByRole("button", { name: "Add task" })
+    .click();
+  await page.getByLabel("Name", { exact: true }).fill("Call");
+  await b("Save task").click();
+  await expect(page.locator(".is-today .date-dots i")).toHaveCount(1);
+  await b("Hide habits").click();
+  await expect(b("Show habits")).toBeVisible();
+  await page.reload();
+  await expect(b("Show habits")).toHaveAttribute("aria-expanded", "false");
+  await expect(habits).not.toContainText("Walk");
+  const day = page
+    .getByRole("group", { name: "Day", exact: true })
+    .getByText("4", { exact: true });
+  const calm = page
+    .getByRole("group", { name: "Composure" })
+    .getByRole("button", { name: "Hard to tell" });
+  await day.click();
+  await calm.click();
+  await expect(calm).toHaveAttribute("aria-pressed", "true");
+  await calm.click();
+  await expect(calm).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#ci-line").fill("Sorted mail");
+  await page.locator("#ci-line").press("Enter");
+  await expect(b("Edit Sorted mail")).toBeVisible();
+  if (info.project.name === "mobile") {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.locator(".calendar-recap").scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: info.outputPath("calendar.png"),
+      scale: "css",
+    });
+    expect(
+      await page
+        .locator(".bottom-nav .active")
+        .evaluate((el) => getComputedStyle(el, "::before").content),
+    ).toBe("none");
+  }
+  await b("Show habits").click();
+  await expect(habits).toContainText("Walk");
+  const future = page.locator(".calendar-grid .is-today + button");
+  if (await future.count()) {
+    await future.click();
+    await expect(page.locator(".calendar-recap")).toBeHidden();
+  }
+  await page.goto(url + "#mood");
+  await expect(day).toHaveAttribute("aria-pressed", "true");
+  await expect(b("Edit Sorted mail")).toBeVisible();
+});

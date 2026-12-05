@@ -124,6 +124,7 @@ export const settingsSchema = z.object({
   }),
   weekStart: z.union([z.literal(0), z.literal(1)]),
   showCheckInActivity: z.boolean().optional(),
+  calendarHabitsCollapsed: z.boolean().optional(),
   lastExport: z.string().datetime().nullable(),
   reminderDismissed: z.string().datetime().nullable(),
 });
