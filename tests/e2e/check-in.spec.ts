@@ -185,6 +185,20 @@ test("Calendar task dots, habit visibility and shared daily recap", async ({
   expect(fraction).toBeLessThan(75);
   await page.mouse.up();
   await expect(fill).toHaveAttribute("style", /75%/);
+  if(info.project.name==="mobile"){
+    const touch=await page.context().newCDPSession(page);
+    const scroll=await page.evaluate(()=>window.scrollY);
+    await touch.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:rail.x+rail.width*.75,y:rail.y+2}]});
+    await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:rail.x+rail.width*.5,y:rail.y-65}]});
+    await expect(slider).toHaveAttribute("aria-valuenow","3");
+    await expect(slider).toHaveAttribute("data-dragging","true");
+    await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:rail.x+rail.width*.75,y:rail.y-85}]});
+    await expect(slider).toHaveAttribute("aria-valuenow","4");
+    await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(slider).toHaveAttribute("data-dragging","false");
+    expect(await page.evaluate(()=>window.scrollY)).toBe(scroll);
+    await touch.detach();
+  }
   await calm.click();
   await expect(calm).toHaveAttribute("aria-pressed", "true");
   await calm.click();

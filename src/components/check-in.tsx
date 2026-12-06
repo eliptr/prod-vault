@@ -595,9 +595,6 @@ function RatingSlider({
         >
           <div className="rating-rail" aria-hidden="true">
             <div className="rating-fill" style={{ width }} />
-            {!!shown && (
-              <div className="rating-thumb" style={{ left: width }} />
-            )}
           </div>
         </div>
         <button
