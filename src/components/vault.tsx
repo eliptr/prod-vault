@@ -1285,7 +1285,7 @@ export default function Vault() {
       <div className="save-status" role="status" aria-live="polite">
         {status}
       </div>
-      {["today", "habits", "tasks", "calendar", "projects", "goals"].includes(
+      {["today", "projects", "goals"].includes(
         page,
       ) &&
         !edit &&
