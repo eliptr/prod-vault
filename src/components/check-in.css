@@ -91,7 +91,9 @@
 }
 [data-theme="dark"] .composure,
 [data-theme="plum"] .composure,
-[data-theme="amoled"] .composure {
+[data-theme="amoled"] .composure,
+[data-theme="aizome"] .composure,
+[data-theme="sumi"] .composure {
   --accent: #b5c6f2;
 }
 .month-panel,
