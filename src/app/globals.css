@@ -50,6 +50,30 @@
   --soft: #45344f;
   --danger: #f0aaa2;
 }
+:root[data-theme="washi"] {
+  color-scheme: light;
+  --bg: #f3efe4;
+  --surface: #faf7ee;
+  --subtle: #e9e4d7;
+  --text: #292e30;
+  --muted: #65645b;
+  --line: #d3ccba;
+  --green: #304d65;
+  --soft: #dfe5e6;
+  --danger: #a33b32;
+}
+:root[data-theme="amoled"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --subtle: #141414;
+  --text: #ededed;
+  --muted: #b0b0b0;
+  --line: #333333;
+  --green: #b6d5c2;
+  --soft: #17241c;
+  --danger: #f0aaa2;
+}
 * {
   box-sizing: border-box;
 }

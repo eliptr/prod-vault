@@ -233,10 +233,14 @@ test("Calendar task dots, habit visibility and shared daily recap", async ({
 test("Mist and Plum themes persist and keep Calendar rows unfilled", async({page},info)=>{
  const url=process.env.CHECK_URL || "/";
  await page.goto(url+"#settings");
- for(const theme of ["mist","plum"]){
+ for(const theme of ["mist","plum","washi","amoled"]){
  await page.getByRole("combobox",{name:"Appearance",exact:true}).selectOption(theme);
  await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
  await page.reload();await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
+ if(theme==="amoled"){
+   await expect(page.locator("body")).toHaveCSS("background-color","rgb(0, 0, 0)");
+   await expect(page.locator(".settings-panel").first()).toHaveCSS("background-color","rgb(0, 0, 0)");
+ }
  const ratio=await page.evaluate(()=>{
  const c=getComputedStyle(document.documentElement);
  function lum(s:string){const ctx=document.createElement("canvas").getContext("2d")!;ctx.fillStyle=s;ctx.fillRect(0,0,1,1);const rgb=[...ctx.getImageData(0,0,1,1).data].slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722}

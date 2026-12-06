@@ -165,7 +165,7 @@ export default function Vault() {
         .forEach((meta) => meta.setAttribute("content", color));
       document
         .querySelector('meta[name="color-scheme"]')
-        ?.setAttribute("content", theme === "dark" || theme === "plum" ? "dark" : "light");
+        ?.setAttribute("content", ["dark", "plum", "amoled"].includes(theme) ? "dark" : "light");
     };
     apply();
     mq.addEventListener("change", apply);
@@ -1126,6 +1126,8 @@ export default function Vault() {
                     <option value="dark">Dark</option>
                     <option value="mist">Mist</option>
                     <option value="plum">Plum</option>
+                    <option value="washi">Washi</option>
+                    <option value="amoled">AMOLED black</option>
                   </select>
                 </label>
                 <label>
