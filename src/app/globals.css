@@ -98,6 +98,18 @@
   --soft: #49332c;
   --danger: #f0aaa2;
 }
+:root[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg: #1c1c1c;
+  --surface: #232323;
+  --subtle: #282828;
+  --text: #dadada;
+  --muted: #b3b3b3;
+  --line: #3f3f3f;
+  --green: #a882ff;
+  --soft: #352b48;
+  --danger: #f0aaa2;
+}
 * {
   box-sizing: border-box;
 }

@@ -113,7 +113,7 @@ export const goalSchema = z
   );
 export const settingsSchema = z.object({
   id: z.literal("settings"),
-  theme: z.enum(["light", "dark", "system", "mist", "plum", "washi", "amoled", "aizome", "sumi"]),
+  theme: z.enum(["light", "dark", "system", "mist", "plum", "washi", "amoled", "aizome", "sumi", "obsidian"]),
   timezone: z.string().refine((v) => {
     try {
       new Intl.DateTimeFormat("en", { timeZone: v });

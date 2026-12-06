@@ -233,7 +233,7 @@ test("Calendar task dots, habit visibility and shared daily recap", async ({
 test("Mist and Plum themes persist and keep Calendar rows unfilled", async({page},info)=>{
  const url=process.env.CHECK_URL || "/";
  await page.goto(url+"#settings");
- for(const theme of ["mist","plum","washi","amoled","aizome","sumi"]){
+ for(const theme of ["mist","plum","washi","amoled","aizome","sumi","obsidian"]){
  await page.getByRole("combobox",{name:"Appearance",exact:true}).selectOption(theme);
  await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
  await page.reload();await expect(page.locator("html")).toHaveAttribute("data-theme",theme);

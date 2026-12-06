@@ -165,7 +165,7 @@ export default function Vault() {
         .forEach((meta) => meta.setAttribute("content", color));
       document
         .querySelector('meta[name="color-scheme"]')
-        ?.setAttribute("content", ["dark", "plum", "amoled", "aizome", "sumi"].includes(theme) ? "dark" : "light");
+        ?.setAttribute("content", ["dark", "plum", "amoled", "aizome", "sumi", "obsidian"].includes(theme) ? "dark" : "light");
     };
     apply();
     mq.addEventListener("change", apply);
@@ -1130,6 +1130,7 @@ export default function Vault() {
                     <option value="amoled">AMOLED black</option>
                     <option value="aizome">Aizome · dark indigo</option>
                     <option value="sumi">Sumi · ink &amp; vermilion</option>
+                    <option value="obsidian">Obsidian</option>
                   </select>
                 </label>
                 <label>
