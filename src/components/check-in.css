@@ -89,7 +89,8 @@
 .composure {
   --accent: #536695;
 }
-[data-theme="dark"] .composure {
+[data-theme="dark"] .composure,
+[data-theme="plum"] .composure {
   --accent: #b5c6f2;
 }
 .month-panel,
@@ -281,9 +282,33 @@
   background: var(--line);
 }
 .rating-fill {
+  position: relative;
   height: 100%;
   border-radius: inherit;
   background: currentColor;
+}
+.rating-fill::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rating-slider[aria-valuetext="Unrated"] .rating-fill::after,
+.rating-slider[aria-valuetext="Hard to tell"] .rating-fill::after {
+  content: none;
+}
+.calendar-content :is(.section-tasks, .section-habits) > .panel,
+.calendar-content :is(.task-row, .habit-record, .habit-row) {
+  background: transparent;
+}
+.calendar-content :is(.section-tasks, .section-habits) > .panel {
+  border: 0;
+  border-radius: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-dragging="false"] .rating-fill {

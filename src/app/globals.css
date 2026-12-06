@@ -26,6 +26,30 @@
   --soft: #2d4033;
   --danger: #f0aaa2;
 }
+:root[data-theme="mist"] {
+  color-scheme: light;
+  --bg: #edf2f5;
+  --surface: #f9fcff;
+  --subtle: #e2eaf0;
+  --text: #233344;
+  --muted: #526679;
+  --line: #c5d2de;
+  --green: #355d7a;
+  --soft: #dce8f1;
+  --danger: #a13830;
+}
+:root[data-theme="plum"] {
+  color-scheme: dark;
+  --bg: #241e29;
+  --surface: #2d2633;
+  --subtle: #382f3e;
+  --text: #eee7f0;
+  --muted: #c3b4ca;
+  --line: #514259;
+  --green: #d0b2df;
+  --soft: #45344f;
+  --danger: #f0aaa2;
+}
 * {
   box-sizing: border-box;
 }

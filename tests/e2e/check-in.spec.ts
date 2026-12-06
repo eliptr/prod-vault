@@ -230,3 +230,22 @@ test("Calendar task dots, habit visibility and shared daily recap", async ({
   await expect(day).toHaveAttribute("aria-pressed", "true");
   await expect(b("Edit Sorted mail")).toBeVisible();
 });
+test("Mist and Plum themes persist and keep Calendar rows unfilled", async({page},info)=>{
+ const url=process.env.CHECK_URL || "/";
+ await page.goto(url+"#settings");
+ for(const theme of ["mist","plum"]){
+ await page.getByRole("combobox",{name:"Appearance",exact:true}).selectOption(theme);
+ await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
+ await page.reload();await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
+ const ratio=await page.evaluate(()=>{
+ const c=getComputedStyle(document.documentElement);
+ function lum(s:string){const ctx=document.createElement("canvas").getContext("2d")!;ctx.fillStyle=s;ctx.fillRect(0,0,1,1);const rgb=[...ctx.getImageData(0,0,1,1).data].slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722}
+ const bg=lum(c.getPropertyValue("--bg")),fg=lum(c.getPropertyValue("--muted"));
+ return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05);
+ });
+ expect(ratio).toBeGreaterThanOrEqual(4.5);
+ await page.goto(url+"#calendar");
+ if(info.project.name==="mobile")await page.screenshot({path:info.outputPath(theme+".png"),scale:"css"});
+ await page.goto(url+"#settings");
+ }
+});

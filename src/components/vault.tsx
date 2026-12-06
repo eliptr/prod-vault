@@ -159,13 +159,13 @@ export default function Vault() {
             : "light"
           : settings.theme;
       document.documentElement.dataset.theme = theme;
-      const color = theme === "dark" ? "#191e1b" : "#f5f6f4";
+      const color = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
       document
         .querySelectorAll('meta[name="theme-color"]')
         .forEach((meta) => meta.setAttribute("content", color));
       document
         .querySelector('meta[name="color-scheme"]')
-        ?.setAttribute("content", theme);
+        ?.setAttribute("content", theme === "dark" || theme === "plum" ? "dark" : "light");
     };
     apply();
     mq.addEventListener("change", apply);
@@ -1124,6 +1124,8 @@ export default function Vault() {
                     <option value="system">System</option>
                     <option value="light">Light</option>
                     <option value="dark">Dark</option>
+                    <option value="mist">Mist</option>
+                    <option value="plum">Plum</option>
                   </select>
                 </label>
                 <label>
