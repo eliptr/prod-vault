@@ -542,14 +542,6 @@ function RatingSlider({
   }
   return (
     <div className={"rating " + scale.key} role="group" aria-label={scale.name}>
-      <div className="compact-scale">
-        <strong>
-          {scale.name} {nearest || (nearest === 0 ? "?" : "")}
-        </strong>
-        <span>
-          {scale.low} → {scale.high}
-        </span>
-      </div>
       <div className="slider-row">
         <div
           className="rating-slider"
@@ -603,9 +595,6 @@ function RatingSlider({
         >
           <div className="rating-rail" aria-hidden="true">
             <div className="rating-fill" style={{ width }} />
-            {scores.map((n) => (
-              <i key={n} style={{ left: (n - 1) * 25 + "%" }} />
-            ))}
             {!!shown && (
               <div className="rating-thumb" style={{ left: width }} />
             )}
