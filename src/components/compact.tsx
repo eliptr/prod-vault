@@ -160,12 +160,14 @@ export function Section({
   count,
   action,
   disclosure,
+  emptyText,
   children,
 }: {
   title: string;
   count?: number;
   action?: () => void;
   disclosure?: { collapsed: boolean; toggle: () => void };
+  emptyText?: string;
   children: ReactNode;
 }) {
   return (
@@ -175,6 +177,7 @@ export function Section({
           {title}
           {count !== undefined && <span className="count">{count}</span>}
         </h2>
+        {emptyText && <span className="meta">{emptyText}</span>}
         {disclosure && (
           <button
             className="section-disclosure"
@@ -206,7 +209,9 @@ export function Section({
           </button>
         )}
       </header>
-      {!disclosure?.collapsed && <div className="panel">{children}</div>}
+      {!emptyText && !disclosure?.collapsed && (
+        <div className="panel">{children}</div>
+      )}
     </section>
   );
 }

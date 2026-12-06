@@ -686,7 +686,9 @@ export default function Vault() {
               ? " today-content"
               : page === "habits"
                 ? " habits-content"
-                : "")
+                : page === "calendar"
+                  ? " calendar-content"
+                  : "")
           }
         >
           <header className="section-heading">
@@ -979,12 +981,14 @@ export default function Vault() {
                   </time>
                 </h2>
               </div>
-              <Section title="Tasks" action={() => newItem("task")}>
-                {data.tasks.some((t) => t.due === day) ? (
-                  data.tasks.filter((t) => t.due === day).map(taskRow)
-                ) : (
-                  <Empty text="No tasks" />
-                )}
+              <Section
+                title="Tasks"
+                action={() => newItem("task")}
+                emptyText={
+                  data.tasks.some((t) => t.due === day) ? undefined : "No tasks"
+                }
+              >
+                {data.tasks.filter((t) => t.due === day).map(taskRow)}
               </Section>
               <Section
                 title="Habits"

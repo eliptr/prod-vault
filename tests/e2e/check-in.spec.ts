@@ -139,6 +139,8 @@ test("Calendar task dots, habit visibility and shared daily recap", async ({
   const habits = page.locator(".section-habits");
   await expect(habits).toContainText("Walk");
   await expect(page.locator(".date-dots i")).toHaveCount(0);
+  await expect(page.locator(".section-tasks .panel")).toHaveCount(0);
+  await expect(page.locator(".section-tasks")).toContainText("No tasks");
   await page
     .locator(".section-tasks")
     .getByRole("button", { name: "Add task" })
@@ -157,7 +159,32 @@ test("Calendar task dots, habit visibility and shared daily recap", async ({
   const calm = page
     .getByRole("group", { name: "Composure" })
     .getByRole("button", { name: "Hard to tell" });
-  await day.click();
+  const slider = page.getByRole("slider", { name: "Day" });
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuenow", "5");
+  await page
+    .getByRole("group", { name: "Day" })
+    .getByRole("button", { name: "Clear rating" })
+    .click();
+  await expect(slider).toHaveAttribute("aria-valuetext", "Unrated");
+  await slider.scrollIntoViewIfNeeded();
+  const rail = (await slider.locator(".rating-rail").boundingBox())!;
+  if (info.project.name === "mobile") {
+    await page.touchscreen.tap(rail.x, rail.y + 2);
+    await expect(slider).toHaveAttribute("aria-valuetext", /Bad/);
+  }
+  await page.mouse.move(rail.x, rail.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(rail.x + rail.width * 0.67, rail.y + 2, { steps: 10 });
+  const fill = slider.locator(".rating-fill");
+  await expect(slider).toHaveAttribute("aria-valuenow","4");
+  const fraction = await fill.evaluate((el) =>
+    parseFloat((el as HTMLElement).style.width),
+  );
+  expect(fraction).toBeGreaterThan(67);
+  expect(fraction).toBeLessThan(75);
+  await page.mouse.up();
+  await expect(fill).toHaveAttribute("style", /75%/);
   await calm.click();
   await expect(calm).toHaveAttribute("aria-pressed", "true");
   await calm.click();

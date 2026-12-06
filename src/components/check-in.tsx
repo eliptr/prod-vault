@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -355,6 +355,15 @@ function Recap({
           save((d) => {
             d[scale.key] = n;
           });
+        if (compact)
+          return (
+            <RatingSlider
+              key={id + scale.key}
+              scale={scale}
+              value={value}
+              rate={rate}
+            />
+          );
         return (
           <div
             className={"rating " + scale.key}
@@ -362,45 +371,31 @@ function Recap({
             role="group"
             aria-label={scale.name}
           >
-            {compact ? (
-              <div className="compact-scale">
-                <strong>{scale.name}</strong>
-                <span>
-                  {scale.low} → {scale.high}
-                </span>
-              </div>
-            ) : (
-              <div className="rating-title">
-                <strong>{scale.name}</strong>
-                <button aria-pressed={value === 0} onClick={() => rate(0)}>
-                  Hard to tell
-                </button>
-                <button disabled={value == null} onClick={() => rate(null)}>
-                  Clear
-                </button>
-              </div>
-            )}
+            <div className="rating-title">
+              <strong>{scale.name}</strong>
+              <button aria-pressed={value === 0} onClick={() => rate(0)}>
+                Hard to tell
+              </button>
+              <button disabled={value == null} onClick={() => rate(null)}>
+                Clear
+              </button>
+            </div>
             <div className="choices">
-              {(compact ? [...scores, 0] : scores).map((n) => (
+              {scores.map((n) => (
                 <button
                   key={n}
                   aria-pressed={value === n}
                   aria-label={describe(n, scale)}
-                  title={
-                    compact && value === n ? "Clear rating" : describe(n, scale)
-                  }
-                  onClick={() => rate(compact && value === n ? null : n)}
+                  onClick={() => rate(n)}
                 >
-                  {n || "?"}
+                  {n}
                 </button>
               ))}
             </div>
-            {!compact && (
-              <div className="endpoints">
-                <span>{scale.low}</span>
-                <span>{scale.high}</span>
-              </div>
-            )}
+            <div className="endpoints">
+              <span>{scale.low}</span>
+              <span>{scale.high}</span>
+            </div>
           </div>
         );
       })}
@@ -517,6 +512,128 @@ function AppActivity({ data, id }: { data: Backup; id: string }) {
           })}
         </>
       )}
+    </div>
+  );
+}
+
+function RatingSlider({
+  scale,
+  value,
+  rate,
+}: {
+  scale: Scale;
+  value: number | null | undefined;
+  rate: (n: number | null) => Promise<boolean>;
+}) {
+  const [position, preview] = useState<number>();
+  const [snap, setSnap] = useState<number>();
+  useEffect(() => {
+    if (value === snap) setSnap(undefined);
+  }, [value, snap]);
+  const shown = position ?? snap ?? value;
+  const nearest = shown ? Math.round(shown) : shown;
+  const width = shown ? (shown - 1) * 25 + "%" : "0%";
+  function point(e: React.PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.firstElementChild!.getBoundingClientRect();
+    const raw =
+      1 + 4 * Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    // Slow the thumb near integers without changing the midpoint between stops.
+    return raw - 0.1 * Math.sin(2 * Math.PI * raw);
+  }
+  return (
+    <div className={"rating " + scale.key} role="group" aria-label={scale.name}>
+      <div className="compact-scale">
+        <strong>
+          {scale.name} {nearest || (nearest === 0 ? "?" : "")}
+        </strong>
+        <span>
+          {scale.low} → {scale.high}
+        </span>
+      </div>
+      <div className="slider-row">
+        <div
+          className="rating-slider"
+          role="slider"
+          tabIndex={0}
+          aria-label={scale.name}
+          aria-valuemin={1}
+          aria-valuemax={5}
+          aria-valuenow={nearest || 1}
+          aria-valuetext={describe(nearest, scale)}
+          data-dragging={position != null}
+          onKeyDown={(e) => {
+            const n = nearest || 0;
+            const target = (
+              {
+                ArrowRight: n + 1,
+                ArrowUp: n + 1,
+                ArrowLeft: n - 1,
+                ArrowDown: n - 1,
+                Home: 1,
+                End: 5,
+              } as Record<string, number>
+            )[e.key];
+            if (target != null) {
+              e.preventDefault();
+              setSnap(undefined);
+              void rate(Math.max(1, Math.min(5, target)));
+            }
+          }}
+          onPointerDown={(e) => {
+            if (e.isPrimary && e.button === 0) {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              preview(point(e));
+            }
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              preview(point(e));
+          }}
+          onPointerUp={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              const n = Math.round(point(e));
+              setSnap(n);
+              void rate(n).then((ok) => {
+                if (!ok) setSnap(undefined);
+              });
+              preview(undefined);
+            }
+          }}
+          onLostPointerCapture={() => preview(undefined)}
+        >
+          <div className="rating-rail" aria-hidden="true">
+            <div className="rating-fill" style={{ width }} />
+            {scores.map((n) => (
+              <i key={n} style={{ left: (n - 1) * 25 + "%" }} />
+            ))}
+            {!!shown && (
+              <div className="rating-thumb" style={{ left: width }} />
+            )}
+          </div>
+        </div>
+        <button
+          aria-label="Hard to tell"
+          title="Hard to tell"
+          aria-pressed={value === 0}
+          onClick={() => {
+            setSnap(undefined);
+            void rate(value === 0 ? null : 0);
+          }}
+        >
+          ?
+        </button>
+        <button
+          aria-label="Clear rating"
+          title="Clear rating"
+          disabled={value == null}
+          onClick={() => {
+            setSnap(undefined);
+            void rate(null);
+          }}
+        >
+          ×
+        </button>
+      </div>
     </div>
   );
 }

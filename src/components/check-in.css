@@ -190,7 +190,7 @@
   max-width: 480px;
   width: 100%;
   border-top: 1px solid var(--line);
-  padding-top: 8px;
+  padding-top: 3px;
 }
 .compact-scale {
   display: flex;
@@ -205,10 +205,106 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
-.calendar-recap .rating + .rating {
-  margin-top: 10px;
+
+.calendar-content.content {
+  padding-inline: max(8px, env(safe-area-inset-left))
+    max(8px, env(safe-area-inset-right));
+  padding-top: max(3px, var(--safe-area-top));
 }
-.calendar-recap .choices {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 3px;
+.calendar-content :is(.section-heading, .toolbar, .calendar, .section) {
+  margin-block: 0 3px;
+}
+.calendar-content .calendar {
+  padding: 3px;
+}
+.calendar-content .calendar-grid {
+  gap: 0;
+}
+.calendar-content .calendar-grid button {
+  min-height: 44px;
+  padding: 0;
+  gap: 2px;
+}
+.calendar-content > .section-title {
+  min-height: 24px;
+}
+.calendar-content .section-title .meta {
+  margin-right: auto;
+}
+.calendar-recap .compact-scale {
+  margin: 0;
+}
+.calendar-recap .reflection form {
+  margin-top: 2px;
+  padding-top: 5px;
+}
+.calendar-recap .reflection form .ci-bar {
+  margin-top: 3px;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+}
+.slider-row button {
+  min-width: 44px;
+  font-size: 1rem;
+}
+.slider-row [aria-pressed="true"] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+.rating-slider {
+  flex: 1;
+  padding: 0 10px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rating-slider:focus {
+  outline: none;
+}
+.app-shell:not([data-focus-input="pointer"]) .rating-slider:focus-visible {
+  outline: 2px solid currentColor;
+  border-radius: 8px;
+}
+.rating-rail {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 8px;
+  background: var(--line);
+}
+.rating-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+.rating-rail i,
+.rating-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rating-thumb {
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-dragging="false"] .rating-thumb {
+    transition: left 140ms ease-out;
+  }
+  [data-dragging="false"] .rating-fill {
+    transition: width 140ms ease-out;
+  }
 }
