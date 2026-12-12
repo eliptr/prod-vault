@@ -338,6 +338,7 @@ export default function Vault() {
         showPriority={page !== "today"}
         inlineDetails={page === "today"}
         showOverdueLabel={page !== "today"}
+        showDailyLabel={page !== "today"}
         project={data!.projects.find((p) => p.id === t.projectId)?.title}
         today={today}
         onEdit={() => setEdit({ kind: "task", record: t })}

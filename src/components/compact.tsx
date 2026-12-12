@@ -241,6 +241,7 @@ export function TaskRow({
   showPriority = true,
   inlineDetails = false,
   showOverdueLabel = true,
+  showDailyLabel = true,
 }: {
   task: Task;
   project?: string;
@@ -251,6 +252,7 @@ export function TaskRow({
   showPriority?: boolean;
   inlineDetails?: boolean;
   showOverdueLabel?: boolean;
+  showDailyLabel?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
@@ -308,7 +310,7 @@ export function TaskRow({
             )}
             {project && <span>{project}</span>}
             {t.templateId && <span>Repeating</span>}
-            {t.showDaily && <span>Daily</span>}
+            {showDailyLabel && t.showDaily && <span>Daily</span>}
             <span className="task-date-actions">
               {t.due &&
                 (t.due === today ? (
