@@ -23,8 +23,10 @@ const format = (
 const scales = [
   { key: "mood", name: "Day", low: "Bad", high: "Great" },
   { key: "composure", name: "Composure", low: "Overwhelmed", high: "Composed" },
+  { key: "happiness", name: "Happiness", low: "Sad", high: "Happy" },
 ] as const;
 type Scale = (typeof scales)[number];
+const visibleScales = (data: Backup) => scales.filter(s => s.key !== "happiness" || data.settings.showHappinessTracker === true);
 function describe(value: number | null | undefined, scale: Scale) {
   return value == null
     ? "Unrated"
@@ -236,7 +238,7 @@ export default function CheckIn({
           </button>
           <button onClick={() => setDate(undefined)}>Today</button>
         </div>
-        {scales.map((scale) => (
+        {visibleScales(data).map((scale) => (
           <Plot
             key={scale.key}
             {...{ scale, days, records, index, max }}
@@ -331,7 +333,7 @@ function Recap({
           lines: [],
         };
         change(day);
-        if (day.mood === null && day.composure == null && !day.lines.length)
+        if (day.mood === null && day.composure == null && day.happiness == null && !day.lines.length)
           await db.checkins.delete(id);
         else await db.checkins.put(day);
       });
@@ -349,7 +351,7 @@ function Recap({
     !draft.trim() || window.confirm("Discard this unsaved line?");
   return (
     <div className="reflection">
-      {scales.map((scale) => {
+      {visibleScales(data).map((scale) => {
         const value = record[scale.key];
         const rate = (n: number | null) =>
           save((d) => {

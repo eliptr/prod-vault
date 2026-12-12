@@ -124,6 +124,7 @@ export const settingsSchema = z.object({
   }),
   weekStart: z.union([z.literal(0), z.literal(1)]),
   showCheckInActivity: z.boolean().optional(),
+  showHappinessTracker: z.boolean().optional(),
   calendarHabitsCollapsed: z.boolean().optional(),
   lastExport: z.string().datetime().nullable(),
   reminderDismissed: z.string().datetime().nullable(),
@@ -136,6 +137,7 @@ export const backupSchema = z
         z.object({
           id: dateSchema,
           composure: z.number().int().min(0).max(5).nullable().optional(),
+          happiness: z.number().int().min(0).max(5).nullable().optional(),
           mood: z.number().int().min(0).max(5).nullable(),
           lines: z
             .array(

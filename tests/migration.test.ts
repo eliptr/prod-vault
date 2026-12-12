@@ -147,12 +147,12 @@ test("transactional v2 database upgrade, recovery snapshot, and v1/v2 restore", 
     restore({ ...v2, version: 3, checkins: [day, day] }),
   );
   assert.deepEqual((await snapshot()).checkins, [day]);
-  const rated = { ...day, composure: 5 };
+  const rated = { ...day, composure: 5, happiness: 4 };
   await restore({
     ...v2,
     version: 4,
     checkins: [rated],
-    settings: { ...v2.settings, showCheckInActivity: false },
+    settings: { ...v2.settings, showCheckInActivity: false, showHappinessTracker: true },
   });
   await restore(await snapshot());
   await assert.rejects(() =>
@@ -160,6 +160,8 @@ test("transactional v2 database upgrade, recovery snapshot, and v1/v2 restore", 
   );
   assert.deepEqual((await snapshot()).checkins, [rated]);
   assert.equal((await snapshot()).settings.showCheckInActivity, false);
+  assert.equal((await snapshot()).settings.showHappinessTracker, true);
+  await assert.rejects(() => restore({...v2,version:4,checkins:[{...rated,happiness:6}]}));
   await restore(v2);
   assert.deepEqual((await snapshot()).checkins, []);
   assert.deepEqual((await snapshot()).tasks, v2.tasks);

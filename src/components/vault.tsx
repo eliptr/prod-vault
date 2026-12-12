@@ -1174,6 +1174,12 @@ export default function Vault() {
                   </select>
                 </label>
                 <label className="activity-pref">
+                  Show happiness tracker in Calendar and Mood &amp; progress
+                  <input type="checkbox" checked={settings.showHappinessTracker === true}
+                    onChange={(e) => run(() => db.settings.put({...settings, showHappinessTracker: e.target.checked}))}
+                  />
+                </label>
+                <label className="activity-pref">
                   Show activity from the app in Mood &amp; progress
                   <input
                     type="checkbox"

@@ -253,3 +253,35 @@ test("Mist and Plum themes persist and keep Calendar rows unfilled", async({page
  await page.goto(url+"#settings");
  }
 });
+test("optional happiness ratings stay saved when hidden", async({page})=>{
+ const url=process.env.CHECK_URL || "/";
+ const group=page.getByRole("group",{name:"Happiness",exact:true});
+ const toggle=page.getByRole("checkbox",{name:/Show happiness tracker/});
+ await page.goto(url+"#mood");
+ await expect(group).toHaveCount(0);
+ await expect(page.getByRole("slider")).toHaveCount(2);
+ await page.goto(url+"#settings");
+ await expect(toggle).not.toBeChecked();
+ await toggle.click();await expect(toggle).toBeChecked();await expect(toggle).toBeChecked();
+ await page.reload();await expect(toggle).toBeChecked();
+ await page.goto(url+"#mood");
+ await expect(page.getByRole("slider")).toHaveCount(3);
+ await group.getByRole("button",{name:"5 · Happy",exact:true}).click();
+ await expect(group.getByRole("button",{name:"5 · Happy",exact:true})).toHaveAttribute("aria-pressed","true");
+ await page.goto(url+"#calendar");
+ const slider=page.getByRole("slider",{name:"Happiness",exact:true});
+ await expect(slider).toHaveAttribute("aria-valuenow","5");
+ await slider.press("Home");await expect(slider).toHaveAttribute("aria-valuetext","1 · Sad");
+ await page.goto(url+"#settings");await toggle.click();await expect(toggle).not.toBeChecked();
+ await page.goto(url+"#calendar");await expect(slider).toHaveCount(0);
+ await page.goto(url+"#settings");await toggle.click();await expect(toggle).toBeChecked();
+ await page.goto(url+"#mood");
+ await expect(group.getByRole("button",{name:"1 · Sad",exact:true})).toHaveAttribute("aria-pressed","true");
+ // Clearing other ratings must preserve a happiness-only day.
+ await page.getByRole("group",{name:"Day",exact:true}).getByRole("button",{name:"3",exact:true}).click();
+ await page.getByRole("group",{name:"Day",exact:true}).getByRole("button",{name:"Clear",exact:true}).click();
+ await page.reload();
+ await expect(group.getByRole("button",{name:"1 · Sad",exact:true})).toHaveAttribute("aria-pressed","true");
+ await group.getByRole("button",{name:"Hard to tell",exact:true}).click();
+ await expect(group.getByRole("button",{name:"Hard to tell",exact:true})).toHaveAttribute("aria-pressed","true");
+});
